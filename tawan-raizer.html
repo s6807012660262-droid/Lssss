@@ -1,0 +1,890 @@
+<!DOCTYPE html>
+<html lang="en" class="scroll-smooth">
+<head>
+<meta charset="UTF-8"/>
+<meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+<title>Tawan Raizer — Build. Scale. Dominate.</title>
+<script src="https://cdn.tailwindcss.com"></script>
+<link rel="preconnect" href="https://fonts.googleapis.com"/>
+<link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,300;0,400;0,600;1,300;1,400&family=DM+Sans:wght@300;400;500;600&family=DM+Mono:wght@400;500&display=swap" rel="stylesheet"/>
+<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.0/css/all.min.css"/>
+<style>
+:root{
+  --ink:#080808;--ink2:#101010;--ink3:#161616;
+  --dim:#242424;--dim2:#303030;
+  --ghost:#5a5a5a;--silver:#909090;--chalk:#d8d8d4;--white:#f2f2ee;
+}
+*,*::before,*::after{box-sizing:border-box;margin:0;padding:0;}
+html{scroll-behavior:smooth;}
+body{
+  font-family:'DM Sans',sans-serif;
+  background:var(--ink);color:var(--white);
+  overflow-x:hidden;cursor:none;
+}
+
+/* ── Cursor ── */
+#cur,#cur2{position:fixed;border-radius:50%;pointer-events:none;z-index:9999;transform:translate(-50%,-50%);}
+#cur{width:7px;height:7px;background:var(--white);transition:width .15s,height .15s;mix-blend-mode:difference;}
+#cur2{width:28px;height:28px;border:1px solid rgba(242,242,238,.35);transition:width .18s,height .18s;mix-blend-mode:difference;}
+
+/* ── Global canvas layer ── */
+#global-canvas{
+  position:fixed;inset:0;pointer-events:none;
+  z-index:0;opacity:1;
+}
+
+/* ── Sections sit above canvas ── */
+section,nav,footer,.marquee-wrap{position:relative;z-index:2;}
+
+/* ── Fonts ── */
+.serif{font-family:'Cormorant Garamond',serif;}
+.mono{font-family:'DM Mono',monospace;}
+
+/* ── Navbar ── */
+#navbar{
+  position:fixed;top:0;left:0;right:0;z-index:50;
+  transition:background .4s,border-color .4s;
+}
+#navbar.solid{
+  background:rgba(8,8,8,.92);
+  backdrop-filter:blur(24px);
+  border-bottom:1px solid var(--dim);
+}
+.nav-link{font-size:.75rem;font-weight:500;letter-spacing:.07em;text-transform:uppercase;color:var(--ghost);transition:color .2s;}
+.nav-link:hover{color:var(--white);}
+
+/* ── Buttons ── */
+.btn-w{
+  font-family:'DM Mono',monospace;font-size:.7rem;letter-spacing:.16em;text-transform:uppercase;
+  padding:12px 30px;background:var(--white);color:var(--ink);border:1px solid var(--white);
+  display:inline-block;transition:background .22s,color .22s,transform .18s,box-shadow .22s;
+  box-shadow:0 0 0 0 rgba(242,242,238,0);
+}
+.btn-w:hover{background:transparent;color:var(--white);transform:translateY(-1px);box-shadow:0 0 30px rgba(242,242,238,.06);}
+.btn-g{
+  font-family:'DM Mono',monospace;font-size:.7rem;letter-spacing:.16em;text-transform:uppercase;
+  padding:12px 30px;background:transparent;color:var(--white);border:1px solid var(--dim2);
+  display:inline-block;transition:border-color .22s,transform .18s;
+}
+.btn-g:hover{border-color:var(--silver);transform:translateY(-1px);}
+
+/* ── Section label ── */
+.slabel{font-family:'DM Mono',monospace;font-size:.58rem;letter-spacing:.3em;text-transform:uppercase;color:var(--ghost);}
+
+/* ── Section divider line ── */
+.sdiv{height:1px;background:var(--dim);}
+
+/* ── Pill ── */
+.pill{
+  display:inline-flex;align-items:center;gap:8px;
+  font-family:'DM Mono',monospace;font-size:.58rem;letter-spacing:.2em;text-transform:uppercase;
+  padding:7px 18px;border:1px solid var(--dim2);color:var(--ghost);
+  background:rgba(255,255,255,.02);
+}
+
+/* ── Cards ── */
+.card{
+  border:1px solid var(--dim);background:rgba(10,10,10,.7);
+  backdrop-filter:blur(12px);
+  transition:border-color .3s,transform .3s,background .3s;
+  position:relative;overflow:hidden;
+}
+.card::before{
+  content:'';position:absolute;inset:0;
+  background:linear-gradient(135deg,rgba(255,255,255,.03) 0%,transparent 60%);
+  opacity:0;transition:opacity .3s;
+}
+.card:hover{border-color:rgba(255,255,255,.2);transform:translateY(-4px);background:rgba(16,16,16,.8);}
+.card:hover::before{opacity:1;}
+
+.pcard{
+  border:1px solid var(--dim);background:rgba(10,10,10,.7);backdrop-filter:blur(12px);
+  transition:border-color .3s,transform .3s;
+}
+.pcard:hover{transform:translateY(-5px);border-color:rgba(255,255,255,.18);}
+.pcard.feat{background:var(--white);border-color:var(--white);color:var(--ink);}
+
+.tcard{
+  border:1px solid var(--dim);background:rgba(10,10,10,.65);backdrop-filter:blur(12px);
+  transition:border-color .3s,transform .25s;
+}
+.tcard:hover{border-color:rgba(255,255,255,.18);transform:translateY(-3px);}
+
+/* ── Marquee ── */
+.mtrack{display:flex;width:max-content;animation:marquee 32s linear infinite;}
+@keyframes marquee{0%{transform:translateX(0)}100%{transform:translateX(-50%)}}
+
+/* ── Reveal ── */
+.rv{opacity:0;transform:translateY(20px);transition:opacity .7s ease,transform .7s ease;}
+.rv.in{opacity:1;transform:none;}
+.d1{transition-delay:.08s}.d2{transition-delay:.16s}.d3{transition-delay:.24s}.d4{transition-delay:.32s}
+
+/* ── Hero heading ── */
+.hero-h{
+  font-family:'Cormorant Garamond',serif;font-weight:300;
+  font-size:clamp(4.5rem,12vw,11rem);line-height:.88;letter-spacing:-.025em;
+}
+.hero-h em{font-style:italic;color:var(--silver);}
+
+/* ── Section heading ── */
+.sec-h{
+  font-family:'Cormorant Garamond',serif;font-weight:300;
+  font-size:clamp(2.8rem,6vw,5.5rem);line-height:.92;letter-spacing:-.025em;
+}
+.sec-h em{font-style:italic;color:var(--silver);}
+
+/* ── Num big ── */
+.nbig{
+  font-family:'Cormorant Garamond',serif;font-weight:300;
+  font-size:clamp(3.5rem,9vw,7rem);line-height:1;letter-spacing:-.02em;
+}
+
+/* ── Mobile menu ── */
+#mobmenu{max-height:0;overflow:hidden;opacity:0;transition:max-height .35s ease,opacity .3s;}
+#mobmenu.open{max-height:400px;opacity:1;}
+
+/* ── Float ── */
+@keyframes flt{0%,100%{transform:translateY(0)}50%{transform:translateY(-10px)}}
+.flt{animation:flt 7s ease-in-out infinite;}
+
+/* ── Scrollbar ── */
+::-webkit-scrollbar{width:3px;}
+::-webkit-scrollbar-thumb{background:var(--dim);}
+
+/* ── Stat box ── */
+.sbox{border:1px solid var(--dim);padding:28px 20px;text-align:center;background:rgba(10,10,10,.6);backdrop-filter:blur(12px);}
+
+/* ── Section bg tints for variety ── */
+.bg-ink{background:rgba(8,8,8,.4);}
+.bg-ink2{background:rgba(12,12,12,.5);}
+
+/* ── Progress bars ── */
+.pbar-track{height:1px;background:var(--dim);}
+.pbar-fill{height:1px;background:var(--white);}
+</style>
+</head>
+<body>
+
+<!-- Custom cursor -->
+<div id="cur"></div>
+<div id="cur2"></div>
+
+<!-- GLOBAL CANVAS — behind everything -->
+<canvas id="global-canvas"></canvas>
+
+<!-- ══════════════════════ NAVBAR ══════════════════════ -->
+<nav id="navbar">
+  <div class="max-w-6xl mx-auto px-6 lg:px-8 flex items-center justify-between h-16">
+    <a href="#" class="flex items-center gap-3">
+      <div class="w-7 h-7 flex items-center justify-center" style="border:1px solid rgba(255,255,255,.2);">
+        <span class="serif text-white font-semibold leading-none" style="font-size:.9rem;">T</span>
+      </div>
+      <span class="mono text-xs tracking-widest uppercase" style="color:rgba(255,255,255,.75);">Tawan Raizer</span>
+    </a>
+
+    <div class="hidden md:flex items-center gap-8">
+      <a href="#features"     class="nav-link">Features</a>
+      <a href="#about"        class="nav-link">About</a>
+      <a href="#pricing"      class="nav-link">Pricing</a>
+      <a href="#testimonials" class="nav-link">Reviews</a>
+      <a href="#contact"      class="nav-link">Contact</a>
+    </div>
+
+    <div class="hidden md:flex items-center gap-4">
+      <a href="#" class="nav-link">Sign in</a>
+      <a href="#cta" class="btn-w">Get Started</a>
+    </div>
+
+    <button id="ham" class="md:hidden flex flex-col gap-[5px] w-8 h-8 justify-center items-end">
+      <span id="h1" class="block bg-white transition-all duration-300" style="height:1px;width:24px;"></span>
+      <span id="h2" class="block bg-white transition-all duration-300" style="height:1px;width:24px;"></span>
+      <span id="h3" class="block bg-white transition-all duration-300" style="height:1px;width:16px;"></span>
+    </button>
+  </div>
+
+  <div id="mobmenu" style="background:rgba(8,8,8,.97);border-bottom:1px solid var(--dim);">
+    <div class="max-w-6xl mx-auto px-6 py-7 flex flex-col gap-6">
+      <a href="#features"     class="nav-link">Features</a>
+      <a href="#about"        class="nav-link">About</a>
+      <a href="#pricing"      class="nav-link">Pricing</a>
+      <a href="#testimonials" class="nav-link">Reviews</a>
+      <a href="#contact"      class="nav-link">Contact</a>
+      <a href="#cta" class="btn-w text-center">Get Started</a>
+    </div>
+  </div>
+</nav>
+
+<!-- ══════════════════════ HERO ══════════════════════ -->
+<section id="hero" class="min-h-screen flex items-center justify-center text-center pt-16 overflow-hidden">
+  <!-- radial vignette -->
+  <div style="position:absolute;inset:0;pointer-events:none;z-index:1;
+    background:radial-gradient(ellipse 85% 75% at 50% 50%,transparent 25%,rgba(8,8,8,.75) 100%);"></div>
+
+  <div class="relative max-w-4xl mx-auto px-6 py-28 flex flex-col items-center gap-8" style="z-index:2;">
+
+    <div class="rv pill">
+      <span class="w-1.5 h-1.5 rounded-full inline-block animate-pulse" style="background:rgba(255,255,255,.5);"></span>
+      Launching v3.0 — Now with AI Copilot
+    </div>
+
+    <h1 class="rv d1 hero-h">
+      Build.<br><em>Scale.</em><br>Dominate.
+    </h1>
+
+    <p class="rv d2 max-w-md leading-relaxed" style="color:var(--ghost);font-size:1rem;">
+      The operating system for ambitious teams. Infrastructure, intelligence, and speed — all in one.
+    </p>
+
+    <div class="rv d3 flex flex-wrap justify-center gap-4">
+      <a href="#cta"      class="btn-w">Start for Free</a>
+      <a href="#features" class="btn-g flex items-center gap-2"><i class="fa-solid fa-play" style="font-size:.6rem;"></i> Watch Demo</a>
+    </div>
+
+    <p class="rv d4 mono" style="font-size:.57rem;letter-spacing:.2em;color:var(--dim2);">
+      NO CREDIT CARD &nbsp;·&nbsp; FREE PLAN &nbsp;·&nbsp; 2-MINUTE SETUP
+    </p>
+
+    <!-- Stats -->
+    <div class="rv d4 flex flex-wrap justify-center gap-10 pt-6" style="border-top:1px solid var(--dim);">
+      <div class="text-center">
+        <div class="serif font-light text-white" style="font-size:1.9rem;letter-spacing:-.02em;">12K+</div>
+        <div class="slabel mt-1">Teams</div>
+      </div>
+      <div style="width:1px;background:var(--dim);"></div>
+      <div class="text-center">
+        <div class="serif font-light text-white" style="font-size:1.9rem;letter-spacing:-.02em;">99.9%</div>
+        <div class="slabel mt-1">Uptime</div>
+      </div>
+      <div style="width:1px;background:var(--dim);"></div>
+      <div class="text-center">
+        <div class="serif font-light text-white" style="font-size:1.9rem;letter-spacing:-.02em;">4.9★</div>
+        <div class="slabel mt-1">Rating</div>
+      </div>
+      <div style="width:1px;background:var(--dim);"></div>
+      <div class="text-center">
+        <div class="serif font-light text-white" style="font-size:1.9rem;letter-spacing:-.02em;">3.8B</div>
+        <div class="slabel mt-1">API Calls</div>
+      </div>
+    </div>
+
+    <!-- Dashboard card -->
+    <div class="rv d4 flt w-full max-w-xl mt-2">
+      <div class="card" style="box-shadow:0 28px 80px rgba(0,0,0,.7),0 0 0 1px rgba(255,255,255,.05);">
+        <div class="flex items-center gap-2 px-5 py-3" style="border-bottom:1px solid var(--dim);">
+          <div class="w-2.5 h-2.5 rounded-full" style="background:#2a2a2a;"></div>
+          <div class="w-2.5 h-2.5 rounded-full" style="background:#2a2a2a;"></div>
+          <div class="w-2.5 h-2.5 rounded-full" style="background:rgba(240,240,236,.45);"></div>
+          <span class="mono ml-3" style="font-size:.62rem;color:var(--ghost);">dashboard.tawanraizer.io</span>
+        </div>
+        <div class="p-6 space-y-4">
+          <div class="grid grid-cols-3 gap-3">
+            <div class="p-3.5" style="border:1px solid rgba(255,255,255,.1);background:rgba(255,255,255,.04);">
+              <div class="slabel mb-2">Revenue</div>
+              <div class="serif text-white font-light" style="font-size:1.6rem;letter-spacing:-.02em;">$84.2K</div>
+              <div class="mono mt-1" style="font-size:.58rem;color:var(--silver);">↑ 12%</div>
+            </div>
+            <div class="p-3.5" style="border:1px solid var(--white);background:var(--white);">
+              <div class="slabel mb-2" style="color:#666;">Growth</div>
+              <div class="serif font-light" style="font-size:1.6rem;letter-spacing:-.02em;color:var(--ink);">+128%</div>
+              <div class="mono mt-1" style="font-size:.58rem;color:#888;">All-time high</div>
+            </div>
+            <div class="p-3.5" style="border:1px solid rgba(255,255,255,.1);background:rgba(255,255,255,.04);">
+              <div class="slabel mb-2">Requests</div>
+              <div class="serif text-white font-light" style="font-size:1.6rem;letter-spacing:-.02em;">3.8M</div>
+              <div class="mono mt-1" style="font-size:.58rem;color:var(--silver);">↑ 8%</div>
+            </div>
+          </div>
+          <div>
+            <div class="flex justify-between mb-2"><span class="slabel">Weekly</span><span class="mono" style="font-size:.58rem;color:var(--ghost);">View all →</span></div>
+            <div class="flex items-end gap-1.5 h-14">
+              <div class="flex-1 rounded-sm" style="height:32%;background:rgba(255,255,255,.1);"></div>
+              <div class="flex-1 rounded-sm" style="height:52%;background:rgba(255,255,255,.18);"></div>
+              <div class="flex-1 rounded-sm" style="height:76%;background:rgba(255,255,255,.32);"></div>
+              <div class="flex-1 rounded-sm" style="height:46%;background:rgba(255,255,255,.16);"></div>
+              <div class="flex-1 rounded-sm" style="height:63%;background:rgba(255,255,255,.24);"></div>
+              <div class="flex-1 rounded-sm" style="height:100%;background:var(--white);"></div>
+              <div class="flex-1 rounded-sm" style="height:60%;background:rgba(255,255,255,.22);"></div>
+              <div class="flex-1 rounded-sm" style="height:42%;background:rgba(255,255,255,.14);"></div>
+            </div>
+          </div>
+          <div class="flex items-center justify-between px-4 py-2.5" style="border:1px solid rgba(255,255,255,.07);background:rgba(255,255,255,.02);">
+            <div class="flex items-center gap-2">
+              <div class="w-1.5 h-1.5 rounded-full animate-pulse" style="background:rgba(255,255,255,.7);"></div>
+              <span class="slabel" style="color:var(--silver);">All systems operational</span>
+            </div>
+            <span class="slabel">99.9% uptime</span>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ══════════════════════ MARQUEE ══════════════════════ -->
+<div class="marquee-wrap overflow-hidden py-4" style="background:rgba(12,12,12,.8);backdrop-filter:blur(12px);border-top:1px solid var(--dim);border-bottom:1px solid var(--dim);">
+  <div class="mtrack">
+    <span class="slabel px-10">Automation</span><span style="color:var(--dim);padding:0 12px;">·</span>
+    <span class="slabel px-10">AI-Powered</span><span style="color:var(--dim);padding:0 12px;">·</span>
+    <span class="slabel px-10">Real-Time Analytics</span><span style="color:var(--dim);padding:0 12px;">·</span>
+    <span class="slabel px-10">Infinite Scale</span><span style="color:var(--dim);padding:0 12px;">·</span>
+    <span class="slabel px-10">Zero Downtime</span><span style="color:var(--dim);padding:0 12px;">·</span>
+    <span class="slabel px-10">Tawan Raizer</span><span style="color:var(--dim);padding:0 12px;">·</span>
+    <span class="slabel px-10">Automation</span><span style="color:var(--dim);padding:0 12px;">·</span>
+    <span class="slabel px-10">AI-Powered</span><span style="color:var(--dim);padding:0 12px;">·</span>
+    <span class="slabel px-10">Real-Time Analytics</span><span style="color:var(--dim);padding:0 12px;">·</span>
+    <span class="slabel px-10">Infinite Scale</span><span style="color:var(--dim);padding:0 12px;">·</span>
+    <span class="slabel px-10">Zero Downtime</span><span style="color:var(--dim);padding:0 12px;">·</span>
+    <span class="slabel px-10">Tawan Raizer</span><span style="color:var(--dim);padding:0 12px;">·</span>
+  </div>
+</div>
+
+<!-- ══════════════════════ FEATURES ══════════════════════ -->
+<section id="features" class="py-28">
+  <div style="position:absolute;inset:0;pointer-events:none;background:rgba(10,10,10,.55);backdrop-filter:blur(0px);z-index:1;"></div>
+  <div class="max-w-6xl mx-auto px-6 lg:px-8" style="position:relative;z-index:2;">
+    <div class="text-center mb-16 space-y-4 rv">
+      <div class="slabel block">// 01 — Features</div>
+      <h2 class="sec-h">What We<br><em>Deliver</em></h2>
+      <p class="max-w-sm mx-auto leading-relaxed" style="color:var(--ghost);font-size:.88rem;">
+        Six pillars engineered to eliminate friction and accelerate every outcome.
+      </p>
+    </div>
+    <div class="grid md:grid-cols-2 lg:grid-cols-3 gap-px" style="background:var(--dim);">
+      <div class="card p-8 space-y-5 rv">
+        <div class="w-9 h-9 flex items-center justify-center" style="border:1px solid var(--dim2);"><i class="fa-solid fa-bolt text-white" style="font-size:11px;"></i></div>
+        <h3 class="serif font-light text-white" style="font-size:1.25rem;letter-spacing:.01em;">Lightning Deploy</h3>
+        <p class="text-sm leading-relaxed" style="color:var(--ghost);">Push to production in under 30 seconds. Zero-config pipelines with automatic rollback.</p>
+        <a href="#" class="slabel hover:text-white transition-colors flex items-center gap-1.5">Explore <i class="fa-solid fa-arrow-right" style="font-size:9px;"></i></a>
+      </div>
+      <div class="card p-8 space-y-5 rv d1">
+        <div class="w-9 h-9 flex items-center justify-center" style="border:1px solid var(--dim2);"><i class="fa-solid fa-brain text-white" style="font-size:11px;"></i></div>
+        <h3 class="serif font-light text-white" style="font-size:1.25rem;">AI Copilot</h3>
+        <p class="text-sm leading-relaxed" style="color:var(--ghost);">Embedded intelligence that learns your workflow. Predictive insights and anomaly alerts.</p>
+        <a href="#" class="slabel hover:text-white transition-colors flex items-center gap-1.5">Explore <i class="fa-solid fa-arrow-right" style="font-size:9px;"></i></a>
+      </div>
+      <div class="card p-8 space-y-5 rv d2">
+        <div class="w-9 h-9 flex items-center justify-center" style="border:1px solid var(--dim2);"><i class="fa-solid fa-shield-halved text-white" style="font-size:11px;"></i></div>
+        <h3 class="serif font-light text-white" style="font-size:1.25rem;">Fortress Security</h3>
+        <p class="text-sm leading-relaxed" style="color:var(--ghost);">SOC 2 Type II. End-to-end encryption. Role-based access with full audit logs.</p>
+        <a href="#" class="slabel hover:text-white transition-colors flex items-center gap-1.5">Explore <i class="fa-solid fa-arrow-right" style="font-size:9px;"></i></a>
+      </div>
+      <div class="card p-8 space-y-5 rv">
+        <div class="w-9 h-9 flex items-center justify-center" style="border:1px solid var(--dim2);"><i class="fa-solid fa-chart-line text-white" style="font-size:11px;"></i></div>
+        <h3 class="serif font-light text-white" style="font-size:1.25rem;">Live Analytics</h3>
+        <p class="text-sm leading-relaxed" style="color:var(--ghost);">Sub-second dashboards. Custom KPIs. Drill from global to granular with zero lag.</p>
+        <a href="#" class="slabel hover:text-white transition-colors flex items-center gap-1.5">Explore <i class="fa-solid fa-arrow-right" style="font-size:9px;"></i></a>
+      </div>
+      <div class="card p-8 space-y-5 rv d1">
+        <div class="w-9 h-9 flex items-center justify-center" style="border:1px solid var(--dim2);"><i class="fa-solid fa-plug text-white" style="font-size:11px;"></i></div>
+        <h3 class="serif font-light text-white" style="font-size:1.25rem;">API Ecosystem</h3>
+        <p class="text-sm leading-relaxed" style="color:var(--ghost);">200+ native integrations. Webhook-first. REST & GraphQL with full SDK support.</p>
+        <a href="#" class="slabel hover:text-white transition-colors flex items-center gap-1.5">Explore <i class="fa-solid fa-arrow-right" style="font-size:9px;"></i></a>
+      </div>
+      <div class="card p-8 space-y-5 rv d2">
+        <div class="w-9 h-9 flex items-center justify-center" style="border:1px solid var(--dim2);"><i class="fa-solid fa-users text-white" style="font-size:11px;"></i></div>
+        <h3 class="serif font-light text-white" style="font-size:1.25rem;">Team Sync</h3>
+        <p class="text-sm leading-relaxed" style="color:var(--ghost);">Real-time collaboration. Shared workspaces, live cursors, comments, version control.</p>
+        <a href="#" class="slabel hover:text-white transition-colors flex items-center gap-1.5">Explore <i class="fa-solid fa-arrow-right" style="font-size:9px;"></i></a>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ══════════════════════ NUMBERS ══════════════════════ -->
+<section class="py-20" style="border-top:1px solid var(--dim);border-bottom:1px solid var(--dim);">
+  <div style="position:absolute;inset:0;background:rgba(14,14,14,.6);backdrop-filter:blur(2px);z-index:1;pointer-events:none;"></div>
+  <div class="max-w-6xl mx-auto px-6 lg:px-8 grid grid-cols-2 lg:grid-cols-4 gap-5" style="position:relative;z-index:2;">
+    <div class="sbox rv"><div class="nbig text-white">12K</div><div class="slabel mt-3">Teams Worldwide</div></div>
+    <div class="sbox rv d1"><div class="nbig text-white">3.8B</div><div class="slabel mt-3">API Calls Served</div></div>
+    <div class="sbox rv d2"><div class="nbig text-white">99.9</div><div class="slabel mt-3">Uptime %</div></div>
+    <div class="sbox rv d3"><div class="nbig text-white">4.9</div><div class="slabel mt-3">Avg. Review</div></div>
+  </div>
+</section>
+
+<!-- ══════════════════════ ABOUT ══════════════════════ -->
+<section id="about" class="py-28">
+  <div style="position:absolute;inset:0;background:rgba(8,8,8,.5);z-index:1;pointer-events:none;"></div>
+  <div class="max-w-6xl mx-auto px-6 lg:px-8 grid lg:grid-cols-2 gap-16 items-center" style="position:relative;z-index:2;">
+    <!-- Terminal -->
+    <div class="rv relative">
+      <div style="border:1px solid var(--dim);background:rgba(10,10,10,.8);backdrop-filter:blur(16px);">
+        <div class="flex items-center gap-2 px-5 py-3" style="border-bottom:1px solid var(--dim);">
+          <div class="w-2.5 h-2.5 rounded-full" style="background:#2a2a2a;"></div>
+          <div class="w-2.5 h-2.5 rounded-full" style="background:#2a2a2a;"></div>
+          <div class="w-2.5 h-2.5 rounded-full" style="background:rgba(235,235,231,.4);"></div>
+          <span class="mono ml-2" style="font-size:.62rem;color:var(--ghost);">terminal — tawan init</span>
+        </div>
+        <div class="p-6 space-y-6">
+          <div class="mono space-y-1.5" style="font-size:.72rem;">
+            <div style="color:var(--ghost);">$ tawan init --project my-startup</div>
+            <div style="color:var(--chalk);">✓ Environment configured</div>
+            <div style="color:var(--chalk);">✓ AI models loaded</div>
+            <div style="color:var(--chalk);">✓ Pipelines activated</div>
+            <div style="color:var(--ghost);">✓ Monitoring enabled</div>
+            <div class="flex items-center gap-1 mt-3">
+              <span style="color:var(--chalk);">$ _</span>
+              <div class="animate-pulse" style="width:6px;height:14px;background:var(--chalk);"></div>
+            </div>
+          </div>
+          <div class="space-y-4">
+            <div>
+              <div class="flex justify-between mb-2"><span class="slabel">Performance</span><span class="slabel" style="color:var(--chalk);">98%</span></div>
+              <div class="pbar-track"><div class="pbar-fill" style="width:98%;"></div></div>
+            </div>
+            <div>
+              <div class="flex justify-between mb-2"><span class="slabel">Reliability</span><span class="slabel" style="color:var(--chalk);">99.9%</span></div>
+              <div class="pbar-track"><div class="pbar-fill" style="width:99.9%;"></div></div>
+            </div>
+            <div>
+              <div class="flex justify-between mb-2"><span class="slabel">Security Score</span><span class="slabel" style="color:var(--chalk);">A+</span></div>
+              <div class="pbar-track"><div class="pbar-fill" style="width:94%;"></div></div>
+            </div>
+          </div>
+        </div>
+      </div>
+      <div class="absolute hidden lg:block" style="top:-10px;left:-10px;width:18px;height:18px;border-top:1px solid var(--chalk);border-left:1px solid var(--chalk);"></div>
+      <div class="absolute hidden lg:block" style="bottom:-10px;right:-10px;width:18px;height:18px;border-bottom:1px solid var(--chalk);border-right:1px solid var(--chalk);"></div>
+    </div>
+    <!-- Text -->
+    <div class="rv d1 space-y-7">
+      <div>
+        <div class="slabel mb-5">// 02 — About</div>
+        <h2 class="sec-h">The story<br><em>behind it all</em></h2>
+      </div>
+      <p class="leading-relaxed text-sm" style="color:var(--ghost);">Tawan Raizer was born from a simple obsession — why does building software still feel like navigating a labyrinth? We stripped everything back and rebuilt from first principles.</p>
+      <ul class="space-y-4">
+        <li class="flex items-start gap-3">
+          <div class="w-5 h-5 flex items-center justify-center flex-shrink-0 mt-0.5" style="border:1px solid var(--dim2);"><i class="fa-solid fa-check text-white" style="font-size:8px;"></i></div>
+          <span class="text-sm leading-relaxed" style="color:var(--ghost);">Founded in 2024 by ex-Google, Stripe, and Vercel engineers obsessed with developer experience.</span>
+        </li>
+        <li class="flex items-start gap-3">
+          <div class="w-5 h-5 flex items-center justify-center flex-shrink-0 mt-0.5" style="border:1px solid var(--dim2);"><i class="fa-solid fa-check text-white" style="font-size:8px;"></i></div>
+          <span class="text-sm leading-relaxed" style="color:var(--ghost);">Raised $18M Series A to put AI at the core of every workflow — not bolted on as an afterthought.</span>
+        </li>
+        <li class="flex items-start gap-3">
+          <div class="w-5 h-5 flex items-center justify-center flex-shrink-0 mt-0.5" style="border:1px solid var(--dim2);"><i class="fa-solid fa-check text-white" style="font-size:8px;"></i></div>
+          <span class="text-sm leading-relaxed" style="color:var(--ghost);">Trusted by 12,000+ teams in 80 countries — from solo founders to Fortune 500 enterprises.</span>
+        </li>
+        <li class="flex items-start gap-3">
+          <div class="w-5 h-5 flex items-center justify-center flex-shrink-0 mt-0.5" style="border:1px solid var(--dim2);"><i class="fa-solid fa-check text-white" style="font-size:8px;"></i></div>
+          <span class="text-sm leading-relaxed" style="color:var(--ghost);">ISO 27001 certified. GDPR compliant. SOC 2 Type II. Your data, your jurisdiction.</span>
+        </li>
+      </ul>
+      <a href="#cta" class="btn-w inline-block">Our Mission</a>
+    </div>
+  </div>
+</section>
+
+<!-- ══════════════════════ PRICING ══════════════════════ -->
+<section id="pricing" class="py-28">
+  <div style="position:absolute;inset:0;background:rgba(12,12,12,.55);backdrop-filter:blur(1px);z-index:1;pointer-events:none;"></div>
+  <div class="max-w-6xl mx-auto px-6 lg:px-8" style="position:relative;z-index:2;">
+    <div class="text-center mb-16 space-y-4 rv">
+      <div class="slabel block">// 03 — Pricing</div>
+      <h2 class="sec-h">Choose Your<br><em>Plan</em></h2>
+      <p class="text-sm" style="color:var(--ghost);">No hidden fees. No surprises. Cancel anytime.</p>
+    </div>
+    <div class="grid md:grid-cols-3 gap-5">
+      <!-- Starter -->
+      <div class="pcard p-8 space-y-7 rv">
+        <div>
+          <div class="slabel mb-3">Starter</div>
+          <div class="serif font-light text-white" style="font-size:3.2rem;line-height:1;letter-spacing:-.03em;">$0</div>
+          <div class="slabel mt-2">per month, forever</div>
+        </div>
+        <div style="height:1px;background:var(--dim);"></div>
+        <ul class="space-y-3 text-sm" style="color:var(--ghost);">
+          <li class="flex items-center gap-3"><i class="fa-solid fa-check text-white text-xs"></i> Up to 3 projects</li>
+          <li class="flex items-center gap-3"><i class="fa-solid fa-check text-white text-xs"></i> 10K API calls/month</li>
+          <li class="flex items-center gap-3"><i class="fa-solid fa-check text-white text-xs"></i> Basic analytics</li>
+          <li class="flex items-center gap-3"><i class="fa-solid fa-check text-white text-xs"></i> Community support</li>
+          <li class="flex items-center gap-3 opacity-30"><i class="fa-solid fa-xmark text-xs"></i> AI Copilot</li>
+          <li class="flex items-center gap-3 opacity-30"><i class="fa-solid fa-xmark text-xs"></i> Custom integrations</li>
+        </ul>
+        <a href="#cta" class="btn-g block text-center">Start Free</a>
+      </div>
+      <!-- Pro -->
+      <div class="pcard feat p-8 space-y-7 rv d1 relative">
+        <div style="position:absolute;top:-14px;left:50%;transform:translateX(-50%);">
+          <span class="mono" style="font-size:.6rem;letter-spacing:.14em;text-transform:uppercase;background:var(--ink);color:var(--white);padding:5px 14px;">Popular</span>
+        </div>
+        <div>
+          <div class="slabel mb-3" style="color:var(--ghost);">Pro</div>
+          <div class="serif font-light" style="font-size:3.2rem;line-height:1;letter-spacing:-.03em;color:var(--ink);">$49</div>
+          <div class="slabel mt-2" style="color:var(--ghost);">per month</div>
+        </div>
+        <div style="height:1px;background:#bbb;"></div>
+        <ul class="space-y-3 text-sm" style="color:#444;">
+          <li class="flex items-center gap-3"><i class="fa-solid fa-check text-xs" style="color:var(--ink);"></i> Unlimited projects</li>
+          <li class="flex items-center gap-3"><i class="fa-solid fa-check text-xs" style="color:var(--ink);"></i> 1M API calls/month</li>
+          <li class="flex items-center gap-3"><i class="fa-solid fa-check text-xs" style="color:var(--ink);"></i> Advanced analytics</li>
+          <li class="flex items-center gap-3"><i class="fa-solid fa-check text-xs" style="color:var(--ink);"></i> Priority support</li>
+          <li class="flex items-center gap-3"><i class="fa-solid fa-check text-xs" style="color:var(--ink);"></i> AI Copilot</li>
+          <li class="flex items-center gap-3"><i class="fa-solid fa-check text-xs" style="color:var(--ink);"></i> 50+ integrations</li>
+        </ul>
+        <a href="#cta" class="block text-center mono" style="font-size:.7rem;letter-spacing:.14em;text-transform:uppercase;padding:13px 30px;background:var(--ink);color:var(--white);border:1px solid var(--ink);">Get Pro</a>
+      </div>
+      <!-- Enterprise -->
+      <div class="pcard p-8 space-y-7 rv d2">
+        <div>
+          <div class="slabel mb-3">Enterprise</div>
+          <div class="serif font-light text-white" style="font-size:3.2rem;line-height:1;letter-spacing:-.03em;">Custom</div>
+          <div class="slabel mt-2">contact us</div>
+        </div>
+        <div style="height:1px;background:var(--dim);"></div>
+        <ul class="space-y-3 text-sm" style="color:var(--ghost);">
+          <li class="flex items-center gap-3"><i class="fa-solid fa-check text-white text-xs"></i> Everything in Pro</li>
+          <li class="flex items-center gap-3"><i class="fa-solid fa-check text-white text-xs"></i> Unlimited API calls</li>
+          <li class="flex items-center gap-3"><i class="fa-solid fa-check text-white text-xs"></i> Dedicated infrastructure</li>
+          <li class="flex items-center gap-3"><i class="fa-solid fa-check text-white text-xs"></i> 24/7 SLA support</li>
+          <li class="flex items-center gap-3"><i class="fa-solid fa-check text-white text-xs"></i> SSO + SAML</li>
+          <li class="flex items-center gap-3"><i class="fa-solid fa-check text-white text-xs"></i> Custom contracts</li>
+        </ul>
+        <a href="#contact" class="btn-g block text-center">Contact Sales</a>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ══════════════════════ TESTIMONIALS ══════════════════════ -->
+<section id="testimonials" class="py-28">
+  <div style="position:absolute;inset:0;background:rgba(9,9,9,.5);z-index:1;pointer-events:none;"></div>
+  <div class="max-w-6xl mx-auto px-6 lg:px-8" style="position:relative;z-index:2;">
+    <div class="text-center mb-16 space-y-4 rv">
+      <div class="slabel block">// 04 — Testimonials</div>
+      <h2 class="sec-h">What They<br><em>Say</em></h2>
+    </div>
+    <div class="grid md:grid-cols-3 gap-5">
+      <div class="tcard p-7 space-y-5 rv">
+        <div class="flex gap-0.5"><i class="fa-solid fa-star text-white" style="font-size:9px;"></i><i class="fa-solid fa-star text-white" style="font-size:9px;"></i><i class="fa-solid fa-star text-white" style="font-size:9px;"></i><i class="fa-solid fa-star text-white" style="font-size:9px;"></i><i class="fa-solid fa-star text-white" style="font-size:9px;"></i></div>
+        <p class="text-sm leading-relaxed" style="color:var(--ghost);">"Tawan Raizer cut our deployment time from 45 minutes to under 60 seconds. We shipped 3× more features last quarter than the entire previous year."</p>
+        <div class="flex items-center gap-3 pt-4" style="border-top:1px solid var(--dim);">
+          <div class="w-9 h-9 rounded-full flex items-center justify-center serif text-sm flex-shrink-0" style="background:var(--white);color:var(--ink);">S</div>
+          <div><div class="text-sm font-medium text-white">Sarah Chen</div><div class="slabel mt-0.5">CTO, Fluxara</div></div>
+        </div>
+      </div>
+      <div class="tcard p-7 space-y-5 rv d1">
+        <div class="flex gap-0.5"><i class="fa-solid fa-star text-white" style="font-size:9px;"></i><i class="fa-solid fa-star text-white" style="font-size:9px;"></i><i class="fa-solid fa-star text-white" style="font-size:9px;"></i><i class="fa-solid fa-star text-white" style="font-size:9px;"></i><i class="fa-solid fa-star text-white" style="font-size:9px;"></i></div>
+        <p class="text-sm leading-relaxed" style="color:var(--ghost);">"The AI Copilot alone is worth 10× the price. It flagged a critical bug before our biggest launch. I don't know how we worked without it."</p>
+        <div class="flex items-center gap-3 pt-4" style="border-top:1px solid var(--dim);">
+          <div class="w-9 h-9 rounded-full flex items-center justify-center serif text-sm flex-shrink-0" style="background:var(--dim2);color:var(--white);">M</div>
+          <div><div class="text-sm font-medium text-white">Marcus Reid</div><div class="slabel mt-0.5">Lead Eng., NovaPay</div></div>
+        </div>
+      </div>
+      <div class="tcard p-7 space-y-5 rv d2">
+        <div class="flex gap-0.5"><i class="fa-solid fa-star text-white" style="font-size:9px;"></i><i class="fa-solid fa-star text-white" style="font-size:9px;"></i><i class="fa-solid fa-star text-white" style="font-size:9px;"></i><i class="fa-solid fa-star text-white" style="font-size:9px;"></i><i class="fa-solid fa-star text-white" style="font-size:9px;"></i></div>
+        <p class="text-sm leading-relaxed" style="color:var(--ghost);">"We scaled from 500 to 500,000 users in 8 months and the platform never blinked. Our ops team didn't grow at all. That's the product."</p>
+        <div class="flex items-center gap-3 pt-4" style="border-top:1px solid var(--dim);">
+          <div class="w-9 h-9 rounded-full flex items-center justify-center serif text-sm flex-shrink-0" style="background:var(--ghost);color:var(--white);">A</div>
+          <div><div class="text-sm font-medium text-white">Anya Patel</div><div class="slabel mt-0.5">Founder, Orbits.ai</div></div>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ══════════════════════ CTA ══════════════════════ -->
+<section id="cta" class="py-28">
+  <div style="position:absolute;inset:0;background:rgba(6,6,6,.45);z-index:1;pointer-events:none;"></div>
+  <!-- bright orb center -->
+  <div style="position:absolute;inset:0;pointer-events:none;z-index:1;
+    background:radial-gradient(ellipse 60% 50% at 50% 50%, rgba(255,255,255,.04) 0%, transparent 70%);"></div>
+  <div class="max-w-3xl mx-auto px-6 text-center space-y-8 rv" style="position:relative;z-index:2;">
+    <div class="slabel block">// 05 — Ready?</div>
+    <h2 class="serif font-light" style="font-size:clamp(4rem,11vw,9rem);line-height:.88;letter-spacing:-.03em;">
+      Start<br><em style="color:var(--silver);">Building</em>
+    </h2>
+    <p class="leading-relaxed max-w-sm mx-auto" style="color:var(--ghost);font-size:.95rem;">
+      No credit card. No lock-in. A platform built to make your team unstoppable from day one.
+    </p>
+    <div class="flex flex-wrap justify-center gap-4">
+      <a href="#" class="btn-w">Create Free Account</a>
+      <a href="#" class="btn-g">Book a Demo</a>
+    </div>
+    <div class="flex flex-wrap justify-center gap-8 pt-2">
+      <span class="slabel flex items-center gap-2"><i class="fa-solid fa-lock text-xs"></i> SOC 2 Type II</span>
+      <span class="slabel flex items-center gap-2"><i class="fa-solid fa-shield text-xs"></i> GDPR Compliant</span>
+      <span class="slabel flex items-center gap-2"><i class="fa-solid fa-circle-check text-xs"></i> 99.9% SLA</span>
+    </div>
+  </div>
+</section>
+
+<!-- ══════════════════════ FOOTER ══════════════════════ -->
+<footer id="contact" style="border-top:1px solid var(--dim);">
+  <div style="position:absolute;inset:0;background:rgba(8,8,8,.75);backdrop-filter:blur(8px);z-index:1;pointer-events:none;"></div>
+  <div class="max-w-6xl mx-auto px-6 lg:px-8 pt-16 pb-8" style="position:relative;z-index:2;">
+    <div class="grid md:grid-cols-2 lg:grid-cols-4 gap-12 mb-16">
+      <div class="space-y-5">
+        <div class="flex items-center gap-3">
+          <div class="w-7 h-7 flex items-center justify-center" style="border:1px solid var(--dim2);">
+            <span class="serif text-white font-semibold leading-none" style="font-size:.9rem;">T</span>
+          </div>
+          <span class="mono text-xs tracking-widest uppercase" style="color:rgba(255,255,255,.7);">Tawan Raizer</span>
+        </div>
+        <p class="text-sm leading-relaxed max-w-xs" style="color:var(--ghost);">The operating system for ambitious teams. Build faster, scale smarter, dominate.</p>
+        <div class="flex gap-3">
+          <a href="#" class="w-7 h-7 flex items-center justify-center hover:border-white/40 transition-colors" style="border:1px solid var(--dim);"><i class="fa-brands fa-x-twitter" style="font-size:10px;color:var(--ghost);"></i></a>
+          <a href="#" class="w-7 h-7 flex items-center justify-center hover:border-white/40 transition-colors" style="border:1px solid var(--dim);"><i class="fa-brands fa-github" style="font-size:10px;color:var(--ghost);"></i></a>
+          <a href="#" class="w-7 h-7 flex items-center justify-center hover:border-white/40 transition-colors" style="border:1px solid var(--dim);"><i class="fa-brands fa-linkedin" style="font-size:10px;color:var(--ghost);"></i></a>
+          <a href="#" class="w-7 h-7 flex items-center justify-center hover:border-white/40 transition-colors" style="border:1px solid var(--dim);"><i class="fa-brands fa-discord" style="font-size:10px;color:var(--ghost);"></i></a>
+        </div>
+      </div>
+      <div class="space-y-4">
+        <h4 class="slabel" style="color:var(--chalk);">Product</h4>
+        <ul class="space-y-3"><li><a href="#" class="slabel hover:text-white transition-colors">Features</a></li><li><a href="#" class="slabel hover:text-white transition-colors">Pricing</a></li><li><a href="#" class="slabel hover:text-white transition-colors">Changelog</a></li><li><a href="#" class="slabel hover:text-white transition-colors">Roadmap</a></li><li><a href="#" class="slabel hover:text-white transition-colors">Status</a></li></ul>
+      </div>
+      <div class="space-y-4">
+        <h4 class="slabel" style="color:var(--chalk);">Resources</h4>
+        <ul class="space-y-3"><li><a href="#" class="slabel hover:text-white transition-colors">Documentation</a></li><li><a href="#" class="slabel hover:text-white transition-colors">API Reference</a></li><li><a href="#" class="slabel hover:text-white transition-colors">Blog</a></li><li><a href="#" class="slabel hover:text-white transition-colors">Community</a></li><li><a href="#" class="slabel hover:text-white transition-colors">Support</a></li></ul>
+      </div>
+      <div class="space-y-4">
+        <h4 class="slabel" style="color:var(--chalk);">Company</h4>
+        <ul class="space-y-3"><li><a href="#" class="slabel hover:text-white transition-colors">About</a></li><li><a href="#" class="slabel hover:text-white transition-colors">Careers</a></li><li><a href="#" class="slabel hover:text-white transition-colors">Privacy Policy</a></li><li><a href="#" class="slabel hover:text-white transition-colors">Terms of Service</a></li><li><a href="#" class="slabel hover:text-white transition-colors">Security</a></li></ul>
+      </div>
+    </div>
+    <div class="flex flex-col md:flex-row justify-between items-center gap-4 pt-8" style="border-top:1px solid var(--dim);">
+      <span class="slabel">© 2024 Tawan Raizer, Inc. All rights reserved.</span>
+      <span class="slabel">Built with precision. Deployed with purpose.</span>
+    </div>
+  </div>
+</footer>
+
+<!-- ══════════════════════ SCRIPTS ══════════════════════ -->
+<script>
+/* ──────────────────────────────────────────
+   CUSTOM CURSOR
+────────────────────────────────────────── */
+const cur = document.getElementById('cur');
+const cur2 = document.getElementById('cur2');
+let mx=0,my=0,rx=0,ry=0;
+document.addEventListener('mousemove',e=>{
+  mx=e.clientX; my=e.clientY;
+  cur.style.left=mx+'px'; cur.style.top=my+'px';
+});
+(function tick(){
+  rx+=(mx-rx)*.1; ry+=(my-ry)*.1;
+  cur2.style.left=rx+'px'; cur2.style.top=ry+'px';
+  requestAnimationFrame(tick);
+})();
+document.querySelectorAll('a,button').forEach(el=>{
+  el.addEventListener('mouseenter',()=>{ cur.style.width='16px'; cur.style.height='16px'; cur2.style.width='48px'; cur2.style.height='48px'; });
+  el.addEventListener('mouseleave',()=>{ cur.style.width='7px'; cur.style.height='7px'; cur2.style.width='28px'; cur2.style.height='28px'; });
+});
+
+/* ──────────────────────────────────────────
+   NAVBAR
+────────────────────────────────────────── */
+const navbar=document.getElementById('navbar');
+window.addEventListener('scroll',()=>navbar.classList.toggle('solid',scrollY>50));
+
+/* ──────────────────────────────────────────
+   MOBILE MENU
+────────────────────────────────────────── */
+const ham=document.getElementById('ham');
+const mobmenu=document.getElementById('mobmenu');
+const h1=document.getElementById('h1'),h2=document.getElementById('h2'),h3=document.getElementById('h3');
+let mopen=false;
+ham.addEventListener('click',()=>{
+  mopen=!mopen; mobmenu.classList.toggle('open',mopen);
+  h1.style.transform=mopen?'translateY(6px) rotate(45deg)':'';
+  h2.style.opacity=mopen?'0':'';
+  h3.style.transform=mopen?'translateY(-6px) rotate(-45deg)':'';
+  h3.style.width=mopen?'24px':'16px';
+});
+mobmenu.querySelectorAll('a').forEach(a=>a.addEventListener('click',()=>{
+  mopen=false; mobmenu.classList.remove('open');
+  h1.style.transform=h2.style.opacity=h3.style.transform=''; h3.style.width='16px';
+}));
+
+/* ──────────────────────────────────────────
+   SCROLL REVEAL
+────────────────────────────────────────── */
+const obs=new IntersectionObserver(entries=>
+  entries.forEach(e=>{ if(e.isIntersecting) e.target.classList.add('in'); }),
+  {threshold:.08}
+);
+document.querySelectorAll('.rv').forEach(el=>obs.observe(el));
+
+/* ──────────────────────────────────────────
+   GLOBAL CANVAS — Full page particle web
+   with 3 modes that cycle by scroll zone:
+   • Node-web  (default)
+   • Sine wave aurora
+   • Radial pulse rings
+────────────────────────────────────────── */
+(function(){
+  const canvas = document.getElementById('global-canvas');
+  const ctx    = canvas.getContext('2d');
+
+  let W, H;
+  let mouseX = -9999, mouseY = -9999;
+  let scrollY2 = 0;
+  let t = 0; // global time
+
+  // ── Nodes ──
+  const NODE_COUNT = 110;
+  const nodes = [];
+
+  class Node {
+    constructor(){
+      this.reset();
+      this.y = Math.random()*99999; // stagger initial y
+    }
+    reset(){
+      this.x  = Math.random()*W;
+      this.y  = Math.random()*H;
+      this.vx = (Math.random()-.5)*.4;
+      this.vy = (Math.random()-.5)*.4;
+      this.r  = Math.random()*1.2+.3;
+      this.base_alpha = Math.random()*.4+.1;
+      this.alpha = this.base_alpha;
+    }
+    update(){
+      // Mouse attraction
+      const dx=mouseX-this.x, dy=mouseY-this.y;
+      const d=Math.sqrt(dx*dx+dy*dy);
+      if(d<160){
+        const f=(1-d/160)*.018;
+        this.vx+=dx*f; this.vy+=dy*f;
+      }
+      // Speed cap
+      const spd=Math.sqrt(this.vx*this.vx+this.vy*this.vy);
+      if(spd>1.6){ this.vx=(this.vx/spd)*1.6; this.vy=(this.vy/spd)*1.6; }
+
+      this.x+=this.vx; this.y+=this.vy;
+      if(this.x<-20) this.x=W+20;
+      if(this.x>W+20) this.x=-20;
+      if(this.y<-20) this.y=H+20;
+      if(this.y>H+20) this.y=-20;
+
+      // Pulse alpha
+      this.alpha = this.base_alpha + Math.sin(t*.04+this.x*.01)*0.1;
+    }
+    draw(){
+      // Glow
+      const g=ctx.createRadialGradient(this.x,this.y,0,this.x,this.y,this.r*7);
+      g.addColorStop(0,`rgba(255,255,255,${this.alpha*.5})`);
+      g.addColorStop(1,'rgba(255,255,255,0)');
+      ctx.beginPath(); ctx.arc(this.x,this.y,this.r*7,0,Math.PI*2);
+      ctx.fillStyle=g; ctx.fill();
+      // Core dot
+      ctx.beginPath(); ctx.arc(this.x,this.y,this.r,0,Math.PI*2);
+      ctx.fillStyle=`rgba(255,255,255,${this.alpha})`; ctx.fill();
+    }
+  }
+
+  // ── Aurora sine lines ──
+  function drawAurora(){
+    const lines = 6;
+    for(let i=0;i<lines;i++){
+      const yBase = H*(0.15 + i*0.14);
+      const amp   = 30 + i*8;
+      const freq  = 0.004 + i*.0008;
+      const speed = t*(.005 + i*.002);
+      const alpha = 0.04 + i*.01;
+
+      ctx.beginPath();
+      ctx.moveTo(0, yBase);
+      for(let x=0;x<=W;x+=4){
+        const y = yBase + Math.sin(x*freq + speed)*amp + Math.cos(x*freq*.7 + speed*.8)*amp*.5;
+        ctx.lineTo(x,y);
+      }
+      ctx.strokeStyle=`rgba(255,255,255,${alpha})`;
+      ctx.lineWidth=1;
+      ctx.stroke();
+    }
+  }
+
+  // ── Radial rings ──
+  function drawRings(){
+    const cx=W/2, cy=H/2;
+    const maxR = Math.max(W,H)*.7;
+    const ringCount = 7;
+    for(let i=0;i<ringCount;i++){
+      const r  = ((t*.4 + i*(maxR/ringCount)) % maxR);
+      const a  = (1 - r/maxR)*.07;
+      ctx.beginPath(); ctx.arc(cx,cy,r,0,Math.PI*2);
+      ctx.strokeStyle=`rgba(255,255,255,${a})`;
+      ctx.lineWidth=.8;
+      ctx.stroke();
+    }
+  }
+
+  // ── Connections ──
+  function drawConnections(){
+    const LINK=160;
+    for(let i=0;i<nodes.length;i++){
+      for(let j=i+1;j<nodes.length;j++){
+        const dx=nodes[i].x-nodes[j].x, dy=nodes[i].y-nodes[j].y;
+        const d=Math.sqrt(dx*dx+dy*dy);
+        if(d<LINK){
+          const a=(1-d/LINK)*0.14;
+          ctx.beginPath();
+          ctx.moveTo(nodes[i].x,nodes[i].y);
+          ctx.lineTo(nodes[j].x,nodes[j].y);
+          ctx.strokeStyle=`rgba(255,255,255,${a})`;
+          ctx.lineWidth=.5;
+          ctx.stroke();
+        }
+      }
+    }
+  }
+
+  // ── Mouse grid distortion ──
+  function drawMouseRipple(){
+    if(mouseX<0) return;
+    const g=ctx.createRadialGradient(mouseX,mouseY,0,mouseX,mouseY,120);
+    g.addColorStop(0,'rgba(255,255,255,0.04)');
+    g.addColorStop(1,'rgba(255,255,255,0)');
+    ctx.beginPath(); ctx.arc(mouseX,mouseY,120,0,Math.PI*2);
+    ctx.fillStyle=g; ctx.fill();
+
+    // Inner ring
+    ctx.beginPath(); ctx.arc(mouseX,mouseY,18,0,Math.PI*2);
+    ctx.strokeStyle='rgba(255,255,255,0.1)'; ctx.lineWidth=.5; ctx.stroke();
+    ctx.beginPath(); ctx.arc(mouseX,mouseY,40,0,Math.PI*2);
+    ctx.strokeStyle='rgba(255,255,255,0.05)'; ctx.lineWidth=.5; ctx.stroke();
+  }
+
+  function resize(){
+    W=canvas.width=window.innerWidth;
+    H=canvas.height=window.innerHeight;
+  }
+
+  function init(){
+    resize();
+    nodes.length=0;
+    for(let i=0;i<NODE_COUNT;i++) nodes.push(new Node());
+  }
+
+  function loop(){
+    t++;
+    ctx.clearRect(0,0,W,H);
+
+    // --- Layer 1: Aurora sine lines (always) ---
+    drawAurora();
+
+    // --- Layer 2: Radial rings (pulse with time, subtle) ---
+    drawRings();
+
+    // --- Layer 3: Connections ---
+    drawConnections();
+
+    // --- Layer 4: Nodes ---
+    nodes.forEach(n=>{ n.update(); n.draw(); });
+
+    // --- Layer 5: Mouse ripple ---
+    drawMouseRipple();
+
+    requestAnimationFrame(loop);
+  }
+
+  window.addEventListener('resize', ()=>{ resize(); nodes.forEach(n=>n.reset()); });
+  document.addEventListener('mousemove',e=>{ mouseX=e.clientX; mouseY=e.clientY+window.scrollY; });
+  window.addEventListener('scroll',()=>{ scrollY2=window.scrollY; });
+
+  init(); loop();
+})();
+</script>
+</body>
+</html>
